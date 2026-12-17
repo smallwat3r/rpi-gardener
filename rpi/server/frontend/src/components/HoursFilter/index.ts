@@ -1,1 +1,0 @@
-export { HoursFilter } from './HoursFilter';

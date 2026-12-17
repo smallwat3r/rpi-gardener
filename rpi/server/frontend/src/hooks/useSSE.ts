@@ -5,42 +5,30 @@ interface UseSSEOptions<T> {
   onMessage?: (data: T) => void;
 }
 
+/** Subscribes to a server-sent event stream. EventSource reconnects by itself after an error. */
 export function useSSE<T>({ url, onMessage }: UseSSEOptions<T>) {
   const [isConnected, setIsConnected] = useState(false);
-  const [lastMessage, setLastMessage] = useState<T | null>(null);
   const onMessageRef = useRef(onMessage);
-  const mountedRef = useRef(true);
-
   onMessageRef.current = onMessage;
 
   useEffect(() => {
-    mountedRef.current = true;
-    const eventSource = new EventSource(url);
-
-    eventSource.onopen = () => {
-      if (mountedRef.current) {
-        setIsConnected(true);
+    const source = new EventSource(url);
+    source.onopen = () => setIsConnected(true);
+    source.onerror = () => setIsConnected(false);
+    source.onmessage = (event: MessageEvent<string>) => {
+      let data: T;
+      try {
+        data = JSON.parse(event.data) as T;
+      } catch {
+        return;
       }
-    };
-
-    eventSource.onmessage = (event) => {
-      if (!mountedRef.current) return;
-      const data = JSON.parse(event.data) as T;
-      setLastMessage(data);
       onMessageRef.current?.(data);
     };
-
-    eventSource.onerror = () => {
-      if (mountedRef.current) {
-        setIsConnected(false);
-      }
-    };
-
     return () => {
-      mountedRef.current = false;
-      eventSource.close();
+      source.close();
+      setIsConnected(false);
     };
   }, [url]);
 
-  return { isConnected, lastMessage };
+  return { isConnected };
 }

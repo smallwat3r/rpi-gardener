@@ -1,0 +1,29 @@
+/* On a wide screen the page is the window: the top bar, the strip of
+   figures, the readings taking what is left, the status line at the
+   bottom. A phone scrolls instead, the two bars held in place. */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: var(--size-page);
+  margin-inline: auto;
+  padding: var(--space-3) var(--space-4);
+}
+
+.page:focus {
+  outline: none;
+}
+
+@media (max-width: 40rem) {
+  .page {
+    padding: var(--space-2);
+  }
+}

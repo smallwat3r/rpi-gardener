@@ -1,15 +1,44 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { isAbort } from '@/api/client';
 import { fetchDashboardData, fetchThresholds } from '@/api/dashboard';
 import type {
   DashboardData,
-  DashboardView,
   DHTReading,
-  DHTStats,
   PicoChartDataPoint,
   PicoReading,
   Thresholds,
 } from '@/types';
 import { useSSE } from './useSSE';
+
+/** The ranges offered, in hours */
+export const RANGES = [1, 6, 12, 24, 72, 168] as const;
+
+const DEFAULT_HOURS = 24;
+const HOURS_KEY = 'rpi-gardener-hours';
+const RETRY_MS = 5000;
+
+export interface Failure {
+  message: string;
+  at: number;
+}
+
+function readHours(): number {
+  try {
+    const stored = Number(localStorage.getItem(HOURS_KEY));
+    if ((RANGES as readonly number[]).includes(stored)) return stored;
+  } catch {
+    // Storage refused, the default
+  }
+  return DEFAULT_HOURS;
+}
+
+function storeHours(hours: number): void {
+  try {
+    localStorage.setItem(HOURS_KEY, String(hours));
+  } catch {
+    // Storage refused, the range lasts this page
+  }
+}
 
 /**
  * Merge a live reading into bucketed chart data. Within the current bucket
@@ -31,133 +60,102 @@ function mergeLive<T extends { epoch: number }>(
   return [point, ...rest.filter((p) => p.epoch >= cutoff)];
 }
 
-function computeStats(readings: DHTReading[]): DHTStats | null {
-  if (!readings.length) return null;
-  let tSum = 0;
-  let tMin = Number.POSITIVE_INFINITY;
-  let tMax = Number.NEGATIVE_INFINITY;
-  let hSum = 0;
-  let hMin = Number.POSITIVE_INFINITY;
-  let hMax = Number.NEGATIVE_INFINITY;
-  for (const r of readings) {
-    tSum += r.temperature;
-    tMin = Math.min(tMin, r.temperature);
-    tMax = Math.max(tMax, r.temperature);
-    hSum += r.humidity;
-    hMin = Math.min(hMin, r.humidity);
-    hMax = Math.max(hMax, r.humidity);
-  }
-  const round1 = (n: number) => Math.round(n * 10) / 10;
-  return {
-    avg_temperature: round1(tSum / readings.length),
-    min_temperature: tMin,
-    max_temperature: tMax,
-    avg_humidity: round1(hSum / readings.length),
-    min_humidity: hMin,
-    max_humidity: hMax,
-  };
-}
-
-export function useDashboard(initialHours: number = 24) {
-  const [hours, setHours] = useState(initialHours);
+export function useDashboard() {
+  const [hours, setHoursState] = useState(readHours);
   const [data, setData] = useState<DashboardData | null>(null);
   const [thresholds, setThresholds] = useState<Thresholds | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<Failure | null>(null);
   const lastDhtEpoch = useRef<number | null>(null);
   const lastPicoEpoch = useRef<number | null>(null);
-  const mountedRef = useRef(true);
-  const abortControllerRef = useRef<AbortController | null>(null);
+  const controllerRef = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      abortControllerRef.current?.abort();
-    };
+  useEffect(() => () => controllerRef.current?.abort(), []);
+
+  const setHours = useCallback((next: number) => {
+    setHoursState(next);
+    storeHours(next);
   }, []);
 
-  const refreshThresholds = useCallback(() => {
-    fetchThresholds()
-      .then((t) => {
-        if (mountedRef.current) setThresholds(t);
-      })
-      .catch(() => {
-        // Ignore errors - thresholds are non-critical
-      });
-  }, []);
-
-  useEffect(() => {
-    refreshThresholds();
-  }, [refreshThresholds]);
-
-  const loadData = useCallback(async () => {
-    if (!mountedRef.current) return;
-
-    // Cancel any in-flight request
-    abortControllerRef.current?.abort();
-    abortControllerRef.current = new AbortController();
-
-    setLoading(true);
-    setError(null);
+  const refreshThresholds = useCallback(async () => {
     try {
-      const result = await fetchDashboardData(hours, abortControllerRef.current.signal);
-      if (!mountedRef.current) return;
+      setThresholds(await fetchThresholds());
+    } catch {
+      // Non-critical, the bands stay as they were
+    }
+  }, []);
+
+  const load = useCallback(async () => {
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    setLoading(true);
+    try {
+      const [result, limits] = await Promise.all([
+        fetchDashboardData(hours, controller.signal),
+        fetchThresholds(controller.signal).catch((error: unknown) => {
+          if (isAbort(error)) throw error;
+          return null;
+        }),
+      ]);
       setData(result);
+      if (limits) setThresholds(limits);
       lastDhtEpoch.current = result.latest?.epoch ?? null;
       lastPicoEpoch.current = result.pico_latest[0]?.epoch ?? null;
-    } catch (err) {
-      if (!mountedRef.current) return;
-      // Ignore abort errors
-      if (err instanceof Error && err.name === 'AbortError') return;
-      setError(err instanceof Error ? err.message : 'Failed to load data');
+      // The failure is cleared on success only, so a banner holds through retries
+      setFailure(null);
+    } catch (error) {
+      if (isAbort(error)) return;
+      setFailure({
+        message: error instanceof Error ? error.message : 'Failed to load data',
+        at: Date.now(),
+      });
     } finally {
-      if (mountedRef.current) {
-        setLoading(false);
-      }
+      if (controllerRef.current === controller) setLoading(false);
     }
   }, [hours]);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    load();
+  }, [load]);
 
   // Retry while the API is down, so a page opened mid-deploy recovers by itself
   useEffect(() => {
-    if (!error) return;
-    const timer = window.setTimeout(loadData, 5000);
-    return () => clearTimeout(timer);
-  }, [error, loadData]);
+    if (!failure) return;
+    const timer = window.setTimeout(load, RETRY_MS);
+    return () => window.clearTimeout(timer);
+  }, [failure, load]);
 
   const handleDhtLatest = useCallback(
     (reading: DHTReading | null) => {
       if (!reading || reading.epoch === lastDhtEpoch.current) return;
       lastDhtEpoch.current = reading.epoch;
-      setData((prev) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          latest: reading,
-          data: mergeLive(prev.data, reading, prev.bucket_sec, hours),
-        };
-      });
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              latest: reading,
+              data: mergeLive(prev.data, reading, prev.bucket_sec, hours),
+            }
+          : prev,
+      );
     },
     [hours],
   );
 
   const handlePicoLatest = useCallback(
-    (picoReadings: PicoReading[] | null) => {
-      if (!picoReadings?.length || picoReadings[0].epoch === lastPicoEpoch.current) return;
-      lastPicoEpoch.current = picoReadings[0].epoch;
+    (readings: PicoReading[] | null) => {
+      if (!readings?.length || readings[0].epoch === lastPicoEpoch.current) return;
+      lastPicoEpoch.current = readings[0].epoch;
       setData((prev) => {
         if (!prev) return prev;
-        const point: PicoChartDataPoint = { epoch: picoReadings[0].epoch };
-        for (const r of picoReadings) {
+        const point: PicoChartDataPoint = { epoch: readings[0].epoch };
+        for (const r of readings) {
           point[r.plant_id] = r.moisture;
         }
         return {
           ...prev,
-          pico_latest: picoReadings,
+          pico_latest: readings,
           pico_data: mergeLive(prev.pico_data, point, prev.bucket_sec, hours),
         };
       });
@@ -165,31 +163,24 @@ export function useDashboard(initialHours: number = 24) {
     [hours],
   );
 
-  const stats = useMemo(() => computeStats(data?.data ?? []), [data?.data]);
-
-  useSSE<DHTReading>({
+  const dhtStream = useSSE<DHTReading | null>({
     url: '/sse/dht/latest',
     onMessage: handleDhtLatest,
   });
-
-  useSSE<PicoReading[]>({
+  const picoStream = useSSE<PicoReading[] | null>({
     url: '/sse/pico/latest',
     onMessage: handlePicoLatest,
   });
 
-  const dashboardData = useMemo<DashboardView | null>(() => {
-    if (!data) return null;
-    return { ...data, stats };
-  }, [data, stats]);
-
   return {
-    data: dashboardData,
+    data,
     thresholds,
     loading,
-    error,
+    failure,
     hours,
     setHours,
-    refresh: loadData,
+    reload: load,
     refreshThresholds,
+    connected: dhtStream.isConnected && picoStream.isConnected,
   };
 }

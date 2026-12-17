@@ -1,0 +1,56 @@
+.segs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: var(--space-0);
+  border: var(--size-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-1);
+}
+
+.seg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-segment);
+  min-height: calc(var(--size-control-sm) - 2 * var(--space-0) - 2 * var(--size-hairline));
+  padding: 0 var(--space-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-1);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-instant) var(--ease-out),
+    color var(--duration-instant) var(--ease-out);
+}
+
+.seg:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+/* The choice, marked as a region */
+.seg[aria-pressed="true"] {
+  background: var(--color-surface-region);
+  color: var(--color-text-primary);
+  font-weight: var(--weight-bold);
+}
+
+.seg:disabled {
+  cursor: progress;
+}
+
+@media (pointer: coarse) {
+  .seg {
+    min-height: calc(var(--size-touch) - 2 * var(--space-0) - 2 * var(--size-hairline));
+  }
+}
+
+@media (max-width: 30rem) {
+  .seg {
+    min-width: 0;
+    flex: 1;
+  }
+}

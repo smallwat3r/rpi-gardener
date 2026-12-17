@@ -1,91 +1,146 @@
-import { useEffect, useRef } from 'preact/hooks';
-import { DHTCard } from '@/components/DHTCard';
-import { HoursFilter } from '@/components/HoursFilter';
-import { PicoCard } from '@/components/PicoCard';
-import { useDashboard } from '@/hooks/useDashboard';
-import { useHumidifierStatus } from '@/hooks/useHumidifierStatus';
+import { useState } from 'preact/hooks';
+import { Button } from '@/components/Button';
+import { Kbd } from '@/components/Kbd';
+import { Loading } from '@/components/Loading';
+import { Segmented } from '@/components/Segmented';
+import { type Failure, RANGES } from '@/hooks/useDashboard';
+import type { Humidifier } from '@/hooks/useHumidifierStatus';
+import { cx } from '@/lib/cx';
+import { formatHours, formatSpan } from '@/lib/format';
+import type { Garden } from '@/lib/garden';
+import { type Domain, MINUTE } from '@/lib/scale';
 import styles from './Dashboard.module.css';
+import { Legend, type LegendKind } from './Legend';
+import { Overview } from './Overview';
+import { Readings } from './Readings';
+
+const RANGE_OPTIONS = RANGES.map((hours, i) => ({
+  value: hours,
+  label: formatHours(hours),
+  title: `The last ${formatHours(hours)} (${i + 1})`,
+}));
+
+const LEGEND: readonly LegendKind[] = ['band', 'limit', 'out', 'watered'];
+
+// The latest reading is live while this fresh and the stream is up
+const LIVE_MS = MINUTE;
+
+const spanOf = ([from, to]: Domain) => formatSpan(from, to);
 
 interface DashboardProps {
-  onSettingsClick?: () => void;
-  thresholdVersion?: number;
+  garden: Garden | null;
+  loading: boolean;
+  failure: Failure | null;
+  hours: number;
+  onHours: (hours: number) => void;
+  onRetry: () => void;
+  connected: boolean;
+  humidifier: Humidifier;
+  zoom: Domain | null;
+  onZoomOut: () => void;
 }
 
-export function Dashboard({ onSettingsClick, thresholdVersion }: DashboardProps) {
-  const { data, thresholds, loading, error, hours, setHours, refreshThresholds } = useDashboard();
-  const { isOn: humidifierIsOn } = useHumidifierStatus();
-  const isFirstRender = useRef(true);
+export function Dashboard({
+  garden,
+  loading,
+  failure,
+  hours,
+  onHours,
+  onRetry,
+  connected,
+  humidifier,
+  zoom,
+  onZoomOut,
+}: DashboardProps) {
+  const [asTable, setAsTable] = useState(false);
+  const loadedLabel = `the last ${formatHours(hours)}`;
+  const rangeLabel = zoom ? spanOf(zoom) : loadedLabel;
+  const latest = garden
+    ? Math.max(
+        garden.temperature.latest?.[0] ?? 0,
+        ...garden.plants.map((plant) => plant.latest?.[0] ?? 0),
+      )
+    : 0;
+  const live = connected && latest > 0 && Date.now() - latest < LIVE_MS;
+  const busy = loading && garden !== null;
 
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-    refreshThresholds();
-  }, [thresholdVersion, refreshThresholds]);
-
-  if (loading && !data) {
-    return <div class={styles.loading}>Loading...</div>;
-  }
-
-  if (error) {
-    return <div class={styles.error}>Error: {error}</div>;
-  }
-
-  if (!data) {
-    return null;
+  if (!garden) {
+    return failure ? (
+      <div class={styles.placeholder} role="alert">
+        <h1 class={styles.placeholderTitle}>
+          The Pi is <span class={styles.bad}>not answering</span>.
+        </h1>
+        <p class={styles.placeholderText}>
+          {failure.message}. A retry runs every 5 seconds, so this page recovers once it is back.
+        </p>
+        <Button onClick={onRetry}>Retry now</Button>
+      </div>
+    ) : (
+      <div class={styles.placeholder}>
+        <Loading label="Loading the garden…" />
+      </div>
+    );
   }
 
   return (
-    <div class={styles.container}>
-      <header class={styles.masthead}>
-        <h1 class={styles.title}>rpi-gardener</h1>
-        <div class={styles.controls}>
-          <HoursFilter value={hours} onChange={setHours} disabled={loading} />
-          {onSettingsClick && (
-            <button
-              type="button"
-              class={styles.settingsButton}
-              onClick={onSettingsClick}
-              aria-label="Settings"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                role="img"
-                aria-hidden="true"
-              >
-                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-            </button>
-          )}
-        </div>
-      </header>
+    <>
+      <h1 class="visually-hidden">The garden</h1>
+      <Overview garden={garden} humidifier={humidifier} loadedLabel={loadedLabel} />
 
-      <div class={styles.sections}>
-        <DHTCard
-          latest={data.latest}
-          stats={data.stats}
-          chartData={data.data}
-          thresholds={thresholds}
-          loading={loading}
-          humidifierIsOn={humidifierIsOn}
+      {failure && (
+        <div class={styles.alert} role="alert">
+          <p>
+            <strong class={styles.alertTitle}>× The Pi is not answering.</strong> {failure.message}.
+            The readings below are from before, a retry runs every 5 seconds.
+          </p>
+          <Button size="sm" onClick={onRetry}>
+            Retry now
+          </Button>
+        </div>
+      )}
+
+      <section class={styles.panel} aria-labelledby="readings-title">
+        <div class={styles.head}>
+          <h2 id="readings-title" class={styles.title}>
+            Readings
+          </h2>
+          <span class={cx(styles.span, zoom && styles.zoomed)}>
+            {zoom && <span class="visually-hidden">Zoomed into </span>}
+            {spanOf(garden.domain)}
+          </span>
+          {zoom && (
+            <Button size="sm" onClick={onZoomOut} title="Show the whole range (z)">
+              Zoom out <Kbd>z</Kbd>
+            </Button>
+          )}
+          <div class={styles.actions}>
+            <Legend kinds={LEGEND} class={styles.headLegend} />
+            <Button
+              size="sm"
+              aria-pressed={asTable}
+              onClick={() => setAsTable(!asTable)}
+              title={asTable ? 'Show the readings as charts' : 'Show the readings as a table'}
+            >
+              Table
+            </Button>
+            <Segmented
+              label="Range of time shown"
+              options={RANGE_OPTIONS}
+              value={hours}
+              onChange={onHours}
+            />
+          </div>
+        </div>
+        <Readings
+          garden={garden}
+          busy={busy}
+          live={live}
+          asTable={asTable}
+          rangeLabel={rangeLabel}
+          loaded={formatHours(hours)}
         />
-        <PicoCard
-          latest={data.pico_latest}
-          chartData={data.pico_data}
-          thresholds={thresholds}
-          loading={loading}
-        />
-      </div>
-    </div>
+        {!asTable && <Legend kinds={LEGEND} class={styles.footLegend} />}
+      </section>
+    </>
   );
 }

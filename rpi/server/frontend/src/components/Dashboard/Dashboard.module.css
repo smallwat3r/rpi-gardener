@@ -1,74 +1,229 @@
-.container {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: var(--spacing-md) var(--spacing-md) var(--spacing-xl);
+/* A box of the page, as a pane of tmux: its title bar, then what it holds.
+   It takes what the window leaves on a wide screen, the rows sharing it. */
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-surface-panel);
+  border: var(--size-hairline) solid var(--color-border);
 }
 
-.masthead {
+.head {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: var(--spacing-sm) var(--spacing-md);
-  padding: var(--spacing-md) 0 var(--spacing-lg);
+  gap: var(--space-1) var(--space-3);
+  min-height: var(--size-row);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  background: var(--color-surface-bar);
+  border-bottom: var(--size-hairline) solid var(--color-border-subtle);
 }
 
 .title {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: var(--font-size-lg);
-  line-height: 1.1;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
 }
 
-.controls {
+/* The time in view, marked as the highlight while zoomed into */
+.span {
+  padding: 0 var(--space-1);
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.zoomed {
+  background: var(--color-surface-highlight);
+  color: var(--color-text-primary);
+}
+
+.actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: var(--space-2) var(--space-3);
+  margin-left: auto;
 }
 
-.settingsButton {
+/* The legend sits in the title bar where it has room, under the charts where
+   not: the panel's own rules, so they win over the legend's display */
+.panel .headLegend {
+  margin-right: var(--space-2);
+}
+
+.panel .footLegend {
+  display: none;
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--size-hairline) solid var(--color-border-subtle);
+}
+
+/* One row a measure, its readout over its chart on a phone */
+.board {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text-muted);
-  cursor: pointer;
-  transition:
-    color 0.15s,
-    border-color 0.15s,
-    background 0.15s;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  transition: opacity var(--duration-quick) var(--ease-out);
 }
 
-.settingsButton:hover {
-  color: var(--color-text);
-  border-color: var(--color-border-strong);
-  background: var(--color-surface-raised);
+/* Refetching keeps the frame: the last render held, faded, no skeleton */
+.busy {
+  opacity: 0.55;
 }
 
-.settingsButton:active {
-  background: var(--color-bg-card);
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  margin: 0;
 }
 
-.sections {
+.row + .row {
+  border-top: var(--size-hairline) solid var(--color-border-subtle);
+}
+
+.empty {
+  padding: var(--space-4) var(--space-3);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+}
+
+/* The room above, the plants below, set apart by a firmer line */
+.room + .plant,
+.room + .empty {
+  border-top-color: var(--color-border);
+}
+
+.rowReadout {
+  min-width: 0;
+  padding: var(--space-3) var(--space-3) 0;
+}
+
+.rowChart {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xl);
+  min-width: 0;
+  padding: var(--space-1) 0 var(--space-1);
 }
 
-.loading,
-.error {
-  display: flex;
-  justify-content: center;
+.axisRow {
+  display: grid;
+  grid-template-columns: var(--size-readout) minmax(0, 1fr);
   align-items: center;
-  min-height: 200px;
-  font-size: var(--font-size-lg);
-  color: var(--color-text-muted);
+  border-top: var(--size-hairline) solid var(--color-border-subtle);
 }
 
-.error {
-  color: var(--color-alert);
+.axisNote {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 var(--space-3);
+  border-right: var(--size-hairline) solid var(--color-border-subtle);
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+/* A table in place of the charts takes the same share of the window */
+.tableBody {
+  position: relative;
+  flex: 1;
+  min-height: var(--size-table);
+  transition: opacity var(--duration-quick) var(--ease-out);
+}
+
+.alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-critical-subtle);
+  border: var(--size-hairline) solid var(--color-critical);
+  font-size: var(--text-sm);
+}
+
+.alertTitle {
+  color: var(--color-critical);
+  font-weight: var(--weight-bold);
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding-top: var(--space-8);
+}
+
+.placeholderTitle {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.placeholderText {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.bad {
+  color: var(--color-critical);
+}
+
+/* Wide: the readouts make a column at the left and the charts one at the
+   right, every plot the same width, so a moment sits at the same x down
+   all of them. The room's rows a little taller than the plants'. */
+@media (min-width: 56rem) {
+  .row {
+    grid-template-columns: var(--size-readout) minmax(0, 1fr);
+  }
+
+  .room {
+    flex: 5 1 0;
+  }
+
+  .plant {
+    flex: 4 1 0;
+  }
+
+  .rowReadout {
+    padding: var(--space-2) var(--space-3);
+    border-right: var(--size-hairline) solid var(--color-border-subtle);
+  }
+
+  .rowChart {
+    padding: var(--space-1) 0 0;
+  }
+
+  .tableBody {
+    min-height: var(--size-table-min);
+  }
+}
+
+/* A phone gives the controls a line of their own, the range across it */
+@media (max-width: 40rem) {
+  .actions {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    margin-left: 0;
+  }
+
+  .actions > [role="group"] {
+    flex: 1;
+  }
+}
+
+@media (max-width: 72rem) {
+  .panel .headLegend {
+    display: none;
+  }
+
+  .panel .footLegend {
+    display: flex;
+  }
 }

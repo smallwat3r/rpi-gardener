@@ -1,0 +1,32 @@
+/* A state in words: bold and coloured, a glyph before it, no box around it */
+.tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-row);
+  white-space: nowrap;
+}
+
+.glyph {
+  font-size: 0.85em;
+}
+
+.good {
+  color: var(--color-good);
+}
+
+.warning {
+  color: var(--color-warning);
+}
+
+.serious,
+.critical {
+  color: var(--color-critical);
+}
+
+.accent {
+  color: var(--color-accent);
+}

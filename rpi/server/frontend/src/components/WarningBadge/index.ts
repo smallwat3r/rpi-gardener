@@ -1,1 +1,0 @@
-export { WarningBadge } from './WarningBadge';

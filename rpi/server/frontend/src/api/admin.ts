@@ -1,27 +1,16 @@
 import type { AdminSettings } from '@/types';
+import { requestJson } from './client';
 
-export async function getAdminSettings(): Promise<AdminSettings> {
-  const response = await fetch('/api/admin/settings');
-  if (!response.ok) {
-    if (response.status === 401) {
-      throw new Error('Unauthorized');
-    }
-    throw new Error(`Failed to get settings: ${response.statusText}`);
-  }
-  return response.json();
+const SETTINGS_URL = '/api/admin/settings';
+
+export function getAdminSettings(signal?: AbortSignal): Promise<AdminSettings> {
+  return requestJson<AdminSettings>(SETTINGS_URL, { signal });
 }
 
-export async function updateAdminSettings(
-  settings: Partial<AdminSettings>,
-): Promise<AdminSettings> {
-  const response = await fetch('/api/admin/settings', {
+export function updateAdminSettings(settings: AdminSettings): Promise<AdminSettings> {
+  return requestJson<AdminSettings>(SETTINGS_URL, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(settings),
   });
-  if (!response.ok) {
-    const data = await response.json().catch(() => ({}));
-    throw new Error(data.errors?.join(', ') || data.error || 'Update failed');
-  }
-  return response.json();
 }

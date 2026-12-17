@@ -5,15 +5,6 @@ export interface DHTReading {
   epoch: number;
 }
 
-export interface DHTStats {
-  avg_temperature: number;
-  min_temperature: number;
-  max_temperature: number;
-  avg_humidity: number;
-  min_humidity: number;
-  max_humidity: number;
-}
-
 export interface PicoReading {
   plant_id: number;
   moisture: number;
@@ -26,7 +17,7 @@ export interface PicoChartDataPoint {
   [plantId: string]: number;
 }
 
-/** Shape of /api/dashboard. Chart arrays are bucketed to ~500 points. */
+/** Shape of /api/dashboard. Chart arrays are bucketed to ~500 points, newest first. */
 export interface DashboardData {
   hours: number;
   bucket_sec: number;
@@ -34,11 +25,6 @@ export interface DashboardData {
   latest: DHTReading | null;
   pico_data: PicoChartDataPoint[];
   pico_latest: PicoReading[];
-}
-
-/** Dashboard data plus stats derived client side from the chart data. */
-export interface DashboardView extends DashboardData {
-  stats: DHTStats | null;
 }
 
 export interface Thresholds {
@@ -52,6 +38,20 @@ export interface HumidifierState {
   is_on: boolean;
   recording_time: string;
 }
+
+/** Shape of /health. */
+export interface Health {
+  status: 'healthy' | 'unhealthy';
+  timestamp: string;
+  checks: {
+    database: { ok: boolean; status: string };
+    redis: { ok: boolean; status: string };
+    dht_sensor: { ok: boolean; last_reading: string | null };
+    pico_sensor: { ok: boolean; last_reading: string | null };
+  };
+}
+
+export type NotificationBackend = 'gmail' | 'slack';
 
 export interface AdminSettings {
   thresholds: {

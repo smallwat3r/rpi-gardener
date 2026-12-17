@@ -1,0 +1,194 @@
+/* A measure over time: hairline grid and axis, the comfortable band as a
+   faint wheat wash between dashed labelled limits, the line in the colour
+   of its measure (set by data-tone) and red where it leaves its band. */
+
+/* The chart fills the height its row gives it, so the rows share out
+   the window. The drawing is laid over its box, so measuring the box
+   never feeds back into its size. */
+.chart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.plot {
+  position: relative;
+  flex: 1;
+}
+
+.plot:focus-visible {
+  outline-offset: calc(-1 * var(--size-ring));
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  cursor: crosshair;
+  /* A vertical swipe scrolls the page, a sideways one reads the chart */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.grid {
+  stroke: var(--color-grid);
+  stroke-width: var(--size-hairline);
+}
+
+.axis {
+  stroke: var(--color-axis);
+  stroke-width: var(--size-hairline);
+}
+
+.tick {
+  fill: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.band {
+  fill: var(--color-band);
+}
+
+.limit {
+  stroke: var(--color-band-edge);
+  stroke-width: var(--size-hairline);
+  stroke-dasharray: 4 3;
+}
+
+.limitLabel {
+  fill: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  paint-order: stroke;
+  stroke: var(--color-surface-panel);
+  stroke-width: var(--size-halo);
+  stroke-linejoin: round;
+}
+
+.washTop {
+  stop-color: var(--series);
+  stop-opacity: var(--color-wash-top);
+}
+
+.washBottom {
+  stop-color: var(--series);
+  stop-opacity: 0.01;
+}
+
+.line {
+  fill: none;
+  stroke: var(--series);
+  stroke-width: var(--size-line);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.out {
+  stroke: var(--color-series-critical);
+}
+
+.lonely {
+  fill: var(--series);
+}
+
+.mark line {
+  stroke: var(--series);
+  stroke-width: var(--size-hairline);
+  stroke-opacity: 0.55;
+}
+
+.mark path {
+  fill: var(--series);
+}
+
+.dot {
+  fill: var(--series);
+  stroke: var(--color-surface-panel);
+  stroke-width: var(--size-ring-dot);
+}
+
+.dotOut {
+  fill: var(--color-series-critical);
+}
+
+/* The latest reading, breathing while the stream is live */
+.pulse {
+  fill: var(--series);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse var(--duration-pulse) var(--ease-out) infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+.overlay {
+  pointer-events: none;
+}
+
+.cross {
+  stroke: var(--color-text-secondary);
+  stroke-width: var(--size-hairline);
+  stroke-opacity: 0.6;
+}
+
+.flag {
+  fill: var(--color-surface-panel);
+  stroke: var(--color-border-strong);
+  stroke-width: var(--size-hairline);
+}
+
+.flagText {
+  fill: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+}
+
+/* The span being drawn to zoom, in creamy's highlight */
+.brush {
+  fill: var(--color-brush);
+  stroke: var(--color-brush-edge);
+  stroke-width: var(--size-hairline);
+}
+
+/* The time axis drawn once under a stack of charts */
+.timeAxis {
+  position: relative;
+}
+
+.axisSvg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  pointer-events: none;
+}

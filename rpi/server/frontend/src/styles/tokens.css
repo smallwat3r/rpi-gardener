@@ -1,0 +1,207 @@
+/* The one token layer: every colour, size, duration and font of the
+   dashboard comes from here, and the themes swap the colours alone.
+   An instrument's materials, as claude-airlock's dashboard: square
+   corners, hairlines, no shadow, the figures in a monospace face, the
+   bars darker than the page and the panels lighter. The palette is
+   creamy's: cream paper and warm ink, a teal accent. Cream is the
+   default, night is its own selected companion, set by public/theme.js
+   and src/lib/theme.ts on data-theme. Every text colour is AA (4.5:1) or
+   better on each surface it sits on, control edges and the series 3:1,
+   and the series tell apart from the out-of-band red under the common
+   colour blindnesses. */
+
+:root {
+  color-scheme: light;
+
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans",
+    Arial, sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "DejaVu Sans Mono", monospace;
+
+  /* Type: a dense body, the readings the one thing set large */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-figure: 1.25rem;
+  --leading-tight: 1.15;
+  --leading-row: 1.4;
+  --leading-normal: 1.5;
+  --weight-regular: 400;
+  --weight-bold: 700;
+  --tracking-figure: -0.01em;
+
+  /* Spacing: 2px steps where it is dense, 4px past them */
+  --space-0: 0.125rem;
+  --space-1: 0.25rem;
+  --space-2: 0.375rem;
+  --space-3: 0.5rem;
+  --space-4: 0.75rem;
+  --space-5: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 3rem;
+
+  /* Sizes */
+  --size-hairline: 1px;
+  --size-indicator: 2px;
+  /* A chart's line, and the ring that sets a dot off from it */
+  --size-line: 1.5px;
+  --size-ring-dot: 2px;
+  /* The surface-coloured outline that keeps a label legible over a line */
+  --size-halo: 3px;
+  --size-ring: 2px;
+  --size-control: 1.75rem;
+  --size-control-sm: 1.5rem;
+  --size-touch: 2.75rem;
+  --size-row: 2rem;
+  --size-topbar: 2.5rem;
+  --size-statusline: 1.625rem;
+  --size-page: 120rem;
+  /* The column of readouts beside the charts */
+  --size-readout: 17rem;
+  --size-stat-min: 9rem;
+  --size-stat-min-sm: 7rem;
+  --size-icon: 1rem;
+  --size-sprout: 1.125rem;
+  --size-mark: 1.25rem;
+  --size-swatch: 0.75rem;
+  --size-swatch-band: 0.625rem;
+  --size-drop: 0.5rem;
+  --size-dialog: 38rem;
+  --size-dialog-sm: 30rem;
+  --size-toast: 24rem;
+  --size-table: 24rem;
+  --size-table-min: 12rem;
+  --size-segment: 2.25rem;
+
+  --radius-1: 2px;
+
+  /* Motion: feedback alone, nothing travels but what is being read */
+  --duration-instant: 80ms;
+  --duration-quick: 160ms;
+  --duration-droop: 420ms;
+  --duration-pulse: 1800ms;
+  --duration-toast: 300ms;
+  /* What reduced motion leaves of any animation: an end state, no travel */
+  --duration-reduced: 0.01ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* How far a dialog or a toast rises as it arrives */
+  --distance-rise: 6px;
+
+  /* Layers */
+  --layer-bars: 20;
+  --layer-toast: 70;
+
+  /* Cream: creamy's paper, the panels lighter, the bars darker */
+  --color-surface-page: #f5e4c1;
+  --color-surface-panel: #faeed5;
+  --color-surface-field: #fffaea;
+  --color-surface-bar: #eed8ae;
+  --color-surface-hover: #f6e2bb;
+  --color-surface-region: #ead09a;
+  --color-surface-highlight: #ffd39b;
+  --color-border-subtle: #ead5ab;
+  --color-border: #dfc79a;
+  --color-border-strong: #c2a978;
+  /* The edge of a field or a button, 3:1 on every surface it sits on (WCAG 1.4.11) */
+  --color-border-control: #80704f;
+  --color-text-primary: #1c1810;
+  --color-text-secondary: #4a4232;
+  --color-text-tertiary: #5e5442;
+  --color-text-on-accent: #fff8dc;
+  --color-link: #006769;
+  --color-accent: #006769;
+  --color-accent-hover: #004f51;
+  --color-focus-ring: #006769;
+  --color-backdrop: rgba(61, 45, 15, 0.34);
+
+  /* Status, reserved for state and always with a glyph and a word */
+  --color-good: #1f6a1f;
+  --color-warning: #7d5200;
+  --color-critical: #a3122a;
+  --color-critical-subtle: rgba(163, 18, 42, 0.07);
+
+  /* Data: one hue per kind of measure, the out-of-band red, the band and the chrome */
+  --color-series-temperature: #c25a12;
+  --color-series-humidity: #2f5fc4;
+  --color-series-moisture: #00807a;
+  --color-series-critical: #a3122a;
+  --color-band: rgba(196, 160, 92, 0.13);
+  --color-band-edge: #7d7400;
+  --color-grid: #efdfbf;
+  --color-axis: #cdb58a;
+  --color-brush: rgba(255, 211, 155, 0.55);
+  --color-brush-edge: #c99a52;
+  --color-wash-top: 0.16;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Night: creamy after dark, a roasted brown, the cream as ink */
+  --color-surface-page: #1d1914;
+  --color-surface-panel: #241f18;
+  --color-surface-field: #1a1712;
+  --color-surface-bar: #16130f;
+  --color-surface-hover: #2e271e;
+  --color-surface-region: #4a3d27;
+  --color-surface-highlight: #5c4a2a;
+  --color-border-subtle: #2f2920;
+  --color-border: #3b3327;
+  --color-border-strong: #5a4c3b;
+  --color-border-control: #8f7f62;
+  --color-text-primary: #f5e4c1;
+  --color-text-secondary: #d2c19e;
+  --color-text-tertiary: #ab9b7c;
+  --color-text-on-accent: #16130f;
+  --color-link: #5cc6c6;
+  --color-accent: #5cc6c6;
+  --color-accent-hover: #8ad8d8;
+  --color-focus-ring: #5cc6c6;
+  --color-backdrop: rgba(8, 6, 3, 0.66);
+
+  --color-good: #8acb7e;
+  --color-warning: #e2b25c;
+  --color-critical: #f27884;
+  --color-critical-subtle: rgba(242, 120, 132, 0.1);
+
+  --color-series-temperature: #d9893a;
+  --color-series-humidity: #6f97e8;
+  --color-series-moisture: #3dbdaa;
+  --color-series-critical: #ee5a6a;
+  --color-band: rgba(222, 184, 135, 0.07);
+  --color-band-edge: #9a9440;
+  --color-grid: #2c261e;
+  --color-axis: #4a3f30;
+  --color-brush: rgba(92, 198, 198, 0.14);
+  --color-brush-edge: #5cc6c6;
+  --color-wash-top: 0.2;
+}
+
+/* The colour of a measure, set where it is drawn by data-tone */
+[data-tone="temperature"] {
+  --series: var(--color-series-temperature);
+}
+
+[data-tone="humidity"] {
+  --series: var(--color-series-humidity);
+}
+
+[data-tone="moisture"] {
+  --series: var(--color-series-moisture);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-quick: 0ms;
+    --duration-droop: 0ms;
+    --duration-pulse: 0ms;
+    --duration-toast: 0ms;
+  }
+}

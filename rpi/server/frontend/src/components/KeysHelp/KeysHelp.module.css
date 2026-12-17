@@ -1,0 +1,47 @@
+.help {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  overflow-y: auto;
+}
+
+.group + .group {
+  margin-top: var(--space-4);
+}
+
+.head {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-tertiary);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-0) 0;
+  font-size: var(--text-sm);
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+/* Keys need a keyboard, the pointer's don't: shown on every device */
+.keys kbd {
+  display: inline-block;
+}
+
+.row dd {
+  color: var(--color-text-secondary);
+}
+
+.foot {
+  margin-top: var(--space-5);
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}

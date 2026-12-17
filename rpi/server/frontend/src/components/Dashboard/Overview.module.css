@@ -1,0 +1,84 @@
+/* Figures in a row, as airlock's: a hairline after each figure and under
+   each row of them. Those at the end of a row, and under the last, fall
+   outside the box and are cut. */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-surface-panel);
+  border: var(--size-hairline) solid var(--color-border);
+}
+
+.stat {
+  display: flex;
+  flex: 1 1 var(--size-stat-min);
+  flex-direction: column;
+  gap: var(--space-0);
+  min-width: 0;
+  margin: 0 calc(-1 * var(--size-hairline)) calc(-1 * var(--size-hairline)) 0;
+  padding: var(--space-2) var(--space-4);
+  border-right: var(--size-hairline) solid var(--color-border-subtle);
+  border-bottom: var(--size-hairline) solid var(--color-border-subtle);
+}
+
+.label {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-row);
+}
+
+/* The value and its detail on one line, the detail cut short where it runs out of room */
+.body {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+}
+
+.value {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.good {
+  color: var(--color-good);
+}
+
+.bad {
+  color: var(--color-critical);
+}
+
+/* A phone fits three to a row, the detail under the value */
+@media (max-width: 40rem) {
+  .stat {
+    flex-basis: var(--size-stat-min-sm);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .body {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .value {
+    font-size: var(--text-md);
+  }
+}

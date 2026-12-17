@@ -1,0 +1,68 @@
+.toasts {
+  position: fixed;
+  right: var(--space-5);
+  bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+  z-index: var(--layer-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: min(var(--size-toast), calc(100vw - 2 * var(--space-5)));
+}
+
+.toast {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  background: var(--color-surface-panel);
+  border: var(--size-hairline) solid var(--color-border-strong);
+  border-radius: var(--radius-1);
+  font-size: var(--text-sm);
+  animation: arrive var(--duration-toast) var(--ease-out);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-rise));
+  }
+}
+
+.glyph {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-bold);
+}
+
+.good .glyph {
+  color: var(--color-good);
+}
+
+.warning .glyph {
+  color: var(--color-warning);
+}
+
+.critical .glyph {
+  color: var(--color-critical);
+}
+
+.neutral .glyph {
+  color: var(--color-text-tertiary);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.close {
+  padding: 0 var(--space-1);
+  background: transparent;
+  border: 0;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--color-text-primary);
+}

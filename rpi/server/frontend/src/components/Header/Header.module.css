@@ -1,0 +1,64 @@
+/* The bar at the top, as airlock's: darker than the page, a hairline under it */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-bars);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--size-topbar);
+  padding: 0 var(--space-4);
+  background: var(--color-surface-bar);
+  border-bottom: var(--size-hairline) solid var(--color-border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-primary);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.mark {
+  width: var(--size-mark);
+  height: var(--size-mark);
+  color: var(--color-accent);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+/* Shown to a keyboard alone, the first stop of the page */
+.skip {
+  position: absolute;
+  top: var(--space-1);
+  left: var(--space-1);
+  z-index: var(--layer-bars);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-size: var(--text-sm);
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+/* A phone keeps the icons and lets their words go */
+@media (max-width: 40rem) {
+  .topbar {
+    padding: 0 var(--space-2) 0 var(--space-4);
+  }
+
+  .wide {
+    display: none;
+  }
+}

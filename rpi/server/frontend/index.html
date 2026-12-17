@@ -1,13 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-GB" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="RPi Gardener Dashboard - Monitor temperature, humidity, and soil moisture" />
-    <meta name="theme-color" content="#141517" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="rpi-gardener: room climate and soil moisture, live from the Raspberry Pi" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f5e4c1" />
+    <meta name="referrer" content="no-referrer" />
     <title>rpi-gardener</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Sets the theme before the first paint, external for the CSP's script-src 'self' -->
+    <script src="/theme.js"></script>
   </head>
   <body>
+    <noscript><p>The dashboard needs JavaScript.</p></noscript>
     <div id="app"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

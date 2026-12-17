@@ -1,0 +1,94 @@
+/* A measure's figures, as airlock's health readouts: the name and the
+   reading on one line, when and how fast under it, then what it did over
+   the range. Centred in the height its row gives it. */
+.readout {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-0);
+  min-width: 0;
+  height: 100%;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* The line key of the measure: its colour beside its name, never on text */
+.key {
+  flex: none;
+  width: var(--size-swatch);
+  height: var(--size-indicator);
+  background: var(--series);
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.figure {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  line-height: var(--leading-tight);
+}
+
+.value {
+  font-size: var(--text-figure);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-figure);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  min-width: 2ch;
+  margin-left: var(--space-0);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-row);
+}
+
+.when time,
+.pace {
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-row);
+}
+
+.fact {
+  white-space: nowrap;
+}
+
+/* The figures a fact leans on, in the ink of the reading */
+.fact strong {
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+}

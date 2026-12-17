@@ -1,0 +1,37 @@
+.sprout {
+  flex: none;
+  width: var(--size-sprout);
+  height: var(--size-sprout);
+  color: var(--color-text-tertiary);
+}
+
+.ok {
+  color: var(--color-good);
+}
+
+.low {
+  color: var(--color-warning);
+}
+
+.leaf {
+  fill: currentColor;
+  fill-opacity: 0.18;
+}
+
+/* One sprout fades into the other as the soil dries or is watered */
+.perky,
+.wilted {
+  transition: opacity var(--duration-droop) var(--ease-out);
+}
+
+.wilted {
+  opacity: 0;
+}
+
+.low .perky {
+  opacity: 0;
+}
+
+.low .wilted {
+  opacity: 1;
+}

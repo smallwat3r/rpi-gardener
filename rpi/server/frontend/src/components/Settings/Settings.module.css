@@ -1,0 +1,309 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.section {
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--space-5) var(--space-5);
+  border: 0;
+  border-bottom: var(--size-hairline) solid var(--color-border-subtle);
+}
+
+.section:last-child {
+  border-bottom: 0;
+}
+
+.legend {
+  margin-bottom: var(--space-1);
+  padding: var(--space-4) 0 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+.hint {
+  margin-bottom: var(--space-4);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.warn {
+  margin: var(--space-3) 0 0;
+  color: var(--color-warning);
+}
+
+.bands {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+.band {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.bandName {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.key {
+  width: var(--size-swatch);
+  height: var(--size-indicator);
+  background: var(--series);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-3);
+}
+
+.retention {
+  max-width: 12rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  height: var(--size-control);
+  background: var(--color-surface-field);
+  border: var(--size-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-1);
+  transition: border-color var(--duration-instant) var(--ease-out);
+}
+
+.control:hover {
+  border-color: var(--color-text-tertiary);
+}
+
+.control:focus-within {
+  border-color: var(--color-accent);
+  outline: var(--size-ring) solid var(--color-focus-ring);
+}
+
+.invalid,
+.invalid:hover {
+  border-color: var(--color-critical);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 var(--space-3);
+  background: transparent;
+  border: 0;
+  font-family: var(--font-mono);
+  /* 16px at least, so iOS does not zoom into the field */
+  font-size: max(1rem, var(--text-md));
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.input:focus {
+  outline: none;
+}
+
+.input::-webkit-outer-spin-button,
+.input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.unit {
+  padding-right: var(--space-3);
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.error {
+  color: var(--color-critical);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.notify {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+}
+
+/* A checkbox drawn as a switch, the native input kept for its semantics */
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.switch input,
+.chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.track {
+  position: relative;
+  width: 2rem;
+  height: 1.05rem;
+  background: var(--color-surface-field);
+  border: var(--size-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-1);
+  transition:
+    background-color var(--duration-instant) var(--ease-out),
+    border-color var(--duration-instant) var(--ease-out);
+}
+
+.track::after {
+  content: "";
+  position: absolute;
+  top: var(--space-0);
+  left: var(--space-0);
+  width: 0.7rem;
+  height: calc(100% - 2 * var(--space-0));
+  background: var(--color-text-tertiary);
+  transition: transform var(--duration-quick) var(--ease-out);
+}
+
+.switch input:checked + .track {
+  background: var(--color-surface-region);
+  border-color: var(--color-accent);
+}
+
+.switch input:checked + .track::after {
+  background: var(--color-accent);
+  transform: translateX(0.8rem);
+}
+
+.backends {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.backends:disabled {
+  opacity: 0.5;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--size-control);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border: var(--size-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.chip:has(input:checked) {
+  background: var(--color-surface-region);
+  border-color: var(--color-text-secondary);
+  font-weight: var(--weight-bold);
+}
+
+.backends:disabled .chip {
+  cursor: not-allowed;
+}
+
+.check {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: var(--size-hairline) solid currentColor;
+}
+
+.chip input:checked + .check {
+  background: var(--color-accent);
+  box-shadow: inset 0 0 0 2px var(--color-surface-region);
+}
+
+.switch input:focus-visible + .track,
+.chip input:focus-visible + .check {
+  outline: var(--size-ring) solid var(--color-focus-ring);
+  outline-offset: var(--size-ring);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-5);
+  background: var(--color-surface-bar);
+  border-top: var(--size-hairline) solid var(--color-border);
+}
+
+.status {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.statusError {
+  color: var(--color-critical);
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-5);
+}
+
+.stateText {
+  color: var(--color-text-secondary);
+}
+
+.stateActions {
+  display: flex;
+  gap: var(--space-2);
+  align-self: flex-end;
+}

@@ -1,0 +1,106 @@
+.dialog {
+  width: calc(100% - 2 * var(--space-5));
+  max-height: calc(100dvh - 2 * var(--space-10));
+  margin: var(--space-10) auto auto;
+  padding: 0;
+  background: var(--color-surface-panel);
+  border: var(--size-hairline) solid var(--color-border-strong);
+  color: var(--color-text-primary);
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+.dialog[open] {
+  animation: rise var(--duration-quick) var(--ease-out);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-rise));
+  }
+}
+
+.md {
+  max-width: var(--size-dialog);
+}
+
+.sm {
+  max-width: var(--size-dialog-sm);
+}
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--size-row);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  background: var(--color-surface-bar);
+  border-bottom: var(--size-hairline) solid var(--color-border);
+}
+
+.title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-secondary);
+}
+
+.close {
+  height: var(--size-control-sm);
+  padding: 0 var(--space-3);
+  background: transparent;
+  border: var(--size-hairline) solid var(--color-border-strong);
+  border-radius: var(--radius-1);
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-text-secondary);
+  color: var(--color-text-primary);
+}
+
+/* Named for the key that closes it, or for what it does where there is no key */
+.touchLabel {
+  display: none;
+}
+
+@media (hover: none) {
+  .keyLabel {
+    display: none;
+  }
+
+  .touchLabel {
+    display: inline;
+  }
+}
+
+@media (pointer: coarse) {
+  .close {
+    min-height: var(--size-touch);
+  }
+}
+
+@media (max-width: 40rem) {
+  .dialog {
+    width: 100%;
+    max-width: none;
+    max-height: 100dvh;
+    height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+}

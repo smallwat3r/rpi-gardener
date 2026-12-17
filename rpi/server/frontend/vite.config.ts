@@ -8,7 +8,7 @@ export default defineConfig({
   base: '/',
   build: {
     outDir: '../static/dist',
-    emptyDirBeforeWrite: true,
+    emptyOutDir: true,
     sourcemap: false,
   },
   server: {

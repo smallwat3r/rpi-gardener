@@ -1,0 +1,121 @@
+/* The line at the bottom, as airlock's and as a mode line: segments split
+   by hairlines, held at the bottom of the window as the page scrolls. */
+.line {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--layer-bars);
+  display: flex;
+  justify-content: space-between;
+  min-height: var(--size-statusline);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--color-surface-bar);
+  border-top: var(--size-hairline) solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.side {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.seg {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  border-right: var(--size-hairline) solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.end .seg {
+  border-right: 0;
+  border-left: var(--size-hairline) solid var(--color-border-subtle);
+}
+
+.live {
+  font-weight: var(--weight-bold);
+}
+
+.on {
+  color: var(--color-good);
+}
+
+.off {
+  color: var(--color-critical);
+}
+
+.dot {
+  font-size: 0.8em;
+}
+
+/* The dot breathes while the stream is live */
+.on .dot {
+  animation: breathe var(--duration-pulse) ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.figure {
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.warning {
+  color: var(--color-warning);
+  font-weight: var(--weight-bold);
+}
+
+.critical {
+  color: var(--color-critical);
+  font-weight: var(--weight-bold);
+}
+
+.glyph {
+  font-size: 0.9em;
+}
+
+.keys {
+  background: transparent;
+  border-top: 0;
+  border-bottom: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.keys:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+.keys:focus-visible {
+  outline-offset: calc(-1 * var(--size-ring));
+}
+
+.key {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-bold);
+}
+
+/* No keyboard to press them on */
+@media (hover: none) {
+  .keys {
+    display: none;
+  }
+}
+
+/* A phone keeps what is wrong, the checks that pass go */
+@media (max-width: 40rem) {
+  .ok,
+  .wide {
+    display: none;
+  }
+}

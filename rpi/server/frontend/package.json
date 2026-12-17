@@ -13,7 +13,6 @@
     "check": "biome check src"
   },
   "dependencies": {
-    "echarts": "^6.1.0",
     "preact": "^10.28.2"
   },
   "devDependencies": {
